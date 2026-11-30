@@ -8,7 +8,7 @@ registration, account settings, account recovery, account verification).
 
 If you only want to add authentication to your app, and not customize the login,
 registration, account recovery, ... screens, please check out the
-[Ory Kratos Quickstart](https://www.ory.sh/kratos/docs/quickstart).
+[Ory Kratos Quickstart](https://www.ory.com/kratos/docs/quickstart).
 
 ## Configuration
 
@@ -56,6 +56,23 @@ Ory OAuth2 requires more setup to get CSRF cookies on the `/consent` endpoint.
   name without the `__Host-` prefix.
 - `TRUSTED_CLIENT_IDS` (optional): A list of trusted client ids. They can be set
   to skip the consent screen.
+- `SESSION_EXTRA_TRAITS_ID_TOKEN` (optional): Comma-separated list of Kratos
+  identity trait names to propagate verbatim into `session.id_token` during the
+  OAuth2 consent flow. Any trait present on `identity.traits` under one of the
+  listed names is copied to the ID token; missing traits are skipped. Useful
+  when downstream apps rely on identity attributes that aren't part of the
+  built-in `email` / `profile` claim mapping (e.g. `groups`, `department`,
+  `tenant_id`). Example: `SESSION_EXTRA_TRAITS_ID_TOKEN=groups,department`.
+- `SESSION_EXTRA_TRAITS_ACCESS_TOKEN` (optional): Same as above but for
+  `session.access_token`. Set both if the trait needs to be readable from both
+  tokens.
+
+  **Note:** unlike the built-in `email` / `profile` claims (which are only added
+  when the OIDC client requests the corresponding scope), traits listed in these
+  env vars are propagated unconditionally into every issued token, regardless of
+  which scopes the client asked for. Only enable this when the trait should
+  always be present and its exposure to any OIDC client of this UI is
+  acceptable.
 
 Getting TLS working:
 
@@ -71,7 +88,7 @@ This mode relies on the browser's ability to send cookies regardless of the
 port. Cookies set for `127.0.0.1:4433` will thus also be sent when requesting
 `127.0.0.1:4455`. For environments where applications run on separate
 subdomains, check out
-[Multi-Domain Cookies](https://www.ory.sh/kratos/docs/guides/multi-domain-cookies)
+[Multi-Domain Cookies](https://www.ory.com/kratos/docs/guides/multi-domain-cookies)
 
 To authenticate incoming requests, this app uses ORY Kratos' `whoami` API to
 check whether the session is valid or not.
@@ -102,11 +119,11 @@ environment varialbe `export CONFORMITY_FAKE_CLAIMS=1`
 ### Test with ORY Kratos
 
 The easiest way to test this app with a local installation of ORY Kratos is to
-have the [ORY Kratos Quickstart](https://www.ory.sh/kratos/docs/quickstart/)
+have the [ORY Kratos Quickstart](https://www.ory.com/kratos/docs/quickstart/)
 running. This is what that would look like:
 
 ```shell script
-# start the quickstart using docker compose as explained in the tutorial: https://www.ory.sh/kratos/docs/quickstart/
+# start the quickstart using docker compose as explained in the tutorial: https://www.ory.com/kratos/docs/quickstart/
 export KRATOS_PUBLIC_URL=http://127.0.0.1:4433/
 export PORT=4455
 
